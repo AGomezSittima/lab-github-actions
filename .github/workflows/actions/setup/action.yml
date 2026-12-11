@@ -1,0 +1,24 @@
+name: Configurar pnpm y Node
+description: Configura pnpm y Nodejs en el runner de GitHub Actions e instala las dependencias del proyecto.
+inputs:
+  cache:
+    description: "Habilitar cache de dependencias"
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Configurar pnpm y Nodejs
+      uses: pnpm/setup@v3
+      with:
+        cache: ${{ inputs.cache }}
+        install: false
+    - name: Version de pnpm
+      shell: bash
+      run: pnpm --version
+    - name: Version de Nodejs
+      shell: bash
+      run: node --version
+    - name: Instalar dependencias
+      shell: bash
+      run: pnpm install

@@ -1,0 +1,25 @@
+name: AWS Lab 16 - GitHub Actions - CI
+run-name: ${{ github.workflow }}-${{ github.ref_name }}-${{ github.run_number }}
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/workflows/actions/setup
+      - name: Ejecutar linter
+        run: pnpm lint
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/workflows/actions/setup
+      - name: Ejecutar tests
+        run: pnpm test:coverage
