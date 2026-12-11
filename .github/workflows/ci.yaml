@@ -10,11 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Configurar Node.js
-        uses: actions/setup-node@v7
+      - name: Configurar pnpm y Nodejs
+        uses: pnpm/setup@v3
         with:
-          node-version-file: ".nvmrc"
-          cache: "pnpm"
+          cache: true
+      - name: Version de pnpm
+        run: pnpm --version
+      - name: Version de Nodejs
+        run: node --version
       - name: Instalar dependencias
         run: pnpm install
       - name: Ejecutar linter
@@ -24,11 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Configurar Node.js
-        uses: actions/setup-node@v7
+      - name: Configurar pnpm y Nodejs
+        uses: pnpm/setup@v3
         with:
-          node-version-file: ".nvmrc"
-          cache: "pnpm"
+          cache: true
+      - name: Version de pnpm
+        run: pnpm --version
+      - name: Version de Nodejs
+        run: node --version
       - name: Instalar dependencias
         run: pnpm install
       - name: Ejecutar tests
