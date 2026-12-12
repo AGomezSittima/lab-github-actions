@@ -18,6 +18,10 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v7
+      - name: Analizar Dockerfile (hadolint)
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
       - name: Preparar entorno (pnpm, Node y dependencias)
         uses: ./.github/actions/setup
       - name: Ejecutar linter

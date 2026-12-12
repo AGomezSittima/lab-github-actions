@@ -19,13 +19,15 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src
 
-USER node
+# node
+USER 1000
 
 ENV NODE_ENV=production
 
 ENV PORT=3000
 EXPOSE ${PORT}
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD wget -q --spider http://localhost:${PORT}/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD ["sh", "-c", "wget -q --spider http://localhost:${PORT}/health || exit 1"]
 
 CMD ["node", "src/server.js"]

@@ -1,0 +1,6 @@
+services:
+  api:
+    build: .
+    image: lab16-api-tareas:local
+    ports:
+      - "3000:3000"
