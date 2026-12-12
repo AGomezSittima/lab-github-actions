@@ -1,4 +1,4 @@
-name: AWS Lab 16 - GitHub Actions - CI
+name: AWS Lab 16 - GitHub Actions - CI / CD
 run-name: ${{ github.workflow }}-${{ github.ref_name }}-${{ github.run_number }}
 on:
   push:
@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/workflows/actions/setup
+      - name: Descargar código
+        uses: actions/checkout@v7
+      - name: Preparar entorno (pnpm, Node y dependencias)
+        uses: ./.github/actions/setup
       - name: Ejecutar linter
         run: pnpm lint
 
@@ -19,7 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/workflows/actions/setup
+      - name: Descargar código
+        uses: actions/checkout@v7
+      - name: Preparar entorno (pnpm, Node y dependencias)
+        uses: ./.github/actions/setup
       - name: Ejecutar tests
         run: pnpm test:coverage
+

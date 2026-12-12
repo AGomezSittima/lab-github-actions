@@ -11,14 +11,19 @@ runs:
     - name: Configurar pnpm y Nodejs
       uses: pnpm/setup@v3
       with:
+        node-version-file: .nvmrc # No es necesario, la accion lo detecta automaticamente, pero se deja por claridad
         cache: ${{ inputs.cache }}
         install: false
-    - name: Version de pnpm
+    - name: Versiones
       shell: bash
-      run: pnpm --version
-    - name: Version de Nodejs
-      shell: bash
-      run: node --version
+      run: |
+        echo "::group::Versiones de las herramientas"
+        echo "pnpm: $(pnpm --version)"
+        echo "Node.js: $(node --version)"
+        echo "::endgroup::"
     - name: Instalar dependencias
       shell: bash
-      run: pnpm install
+      run: |
+        echo "::group::Instalar dependencias"
+        pnpm install --frozen-lockfile
+        echo "::endgroup::"

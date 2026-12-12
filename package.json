@@ -26,6 +26,11 @@
   },
   "jest": {
     "testEnvironment": "node",
+    "coverageReporters": [
+      "text",
+      "text-summary",
+      "lcov"
+    ],
     "coverageThreshold": {
       "global": {
         "lines": 80
