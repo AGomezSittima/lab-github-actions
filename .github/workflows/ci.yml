@@ -1,14 +1,20 @@
 name: AWS Lab 16 - GitHub Actions - CI / CD
 run-name: ${{ github.workflow }}-${{ github.ref_name }}-${{ github.run_number }}
+
 on:
   push:
     branches: [main]
+
 permissions:
   contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-lint
+      cancel-in-progress: true
     steps:
       - name: Descargar código
         uses: actions/checkout@v7
@@ -20,6 +26,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-test
+      cancel-in-progress: true
     steps:
       - name: Descargar código
         uses: actions/checkout@v7
@@ -27,4 +36,21 @@ jobs:
         uses: ./.github/actions/setup
       - name: Ejecutar tests
         run: pnpm test:coverage
-
+      - name: Subir informe de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+      - name: Escribir resumen de cobertura
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: |
+          {
+            echo "## Cobertura de tests"
+            echo ""
+            echo "| Métrica | Cobertura | Cubiertas/Total |"
+            echo "| --- | --- | --- |"
+            jq -r '.total | ["lines","statements","functions","branches"][] as $k
+              | "| \($k) | \(.[$k].pct) % | \(.[$k].covered)/\(.[$k].total) |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
