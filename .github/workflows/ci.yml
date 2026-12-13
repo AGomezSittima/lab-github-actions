@@ -120,13 +120,11 @@ jobs:
           curl -fsS http://localhost:3000/health
           echo
           docker stop smoke
+      # Se publica la misma imagen que ha pasado el smoke test, sin reconstruirla
       - name: Publicar imagen en ECR
-        uses: docker/build-push-action@v7
-        with:
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+        run: docker push --all-tags "$IMAGE"
       - name: Logs del contenedor
         if: ${{ failure() && steps.build.outcome == 'success' }}
         run: docker logs smoke
