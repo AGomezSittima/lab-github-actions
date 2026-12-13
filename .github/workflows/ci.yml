@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  AWS_REGION: eu-west-1
+  ECR_REPOSITORY: lab16-api-tareas
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -66,8 +70,6 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}-build
       cancel-in-progress: true
-    env:
-      ECR_REPOSITORY: lab16-api-tareas
     steps:
       - name: Configurar credenciales de AWS
         uses: aws-actions/configure-aws-credentials@v6
@@ -75,7 +77,8 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: eu-west-1
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
       - name: Login en Amazon ECR
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
@@ -127,3 +130,56 @@ jobs:
       - name: Logs del contenedor
         if: ${{ failure() && steps.build.outcome == 'success' }}
         run: docker logs smoke
+
+  deploy:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # No se cancela un despliegue a medias: el siguiente espera a que acabe
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-deploy
+      cancel-in-progress: false
+    env:
+      ECS_CLUSTER: lab16
+      ECS_SERVICE: lab16-api-tareas
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v7
+      - name: Configurar credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Login en Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Calcular imagen a desplegar
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: echo "uri=${REGISTRY}/${ECR_REPOSITORY}:sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      # El ARN del rol va en una variable del repo para no publicar el ID de cuenta
+      - name: Rellenar rol de ejecución
+        env:
+          EXECUTION_ROLE_ARN: ${{ vars.ECS_EXECUTION_ROLE_ARN }}
+        run: |
+          : "${EXECUTION_ROLE_ARN:?Falta la variable de repositorio ECS_EXECUTION_ROLE_ARN}"
+          jq --arg role "$EXECUTION_ROLE_ARN" '.executionRoleArn = $role' \
+            .aws/task-definition.json > "$RUNNER_TEMP/task-definition.json"
+      - name: Preparar task definition
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ runner.temp }}/task-definition.json
+          container-name: api
+          image: ${{ steps.image.outputs.uri }}
+      - name: Desplegar en ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          wait-for-service-stability: true
