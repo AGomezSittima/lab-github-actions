@@ -6,6 +6,13 @@ beforeEach(() => {
   store.reset();
 });
 
+// Descomentar para comprobar que un test fallido detiene el pipeline
+// describe('Test que falla intencionalmente', () => {
+//   it('falla intencionalmente', async () => {
+//     expect(true).toBe(false);
+//   });
+// });
+
 describe('GET /health', () => {
   it('responde 200 con status ok', async () => {
     const res = await request(app).get('/health');
@@ -111,9 +118,3 @@ describe('Rutas desconocidas', () => {
     expect(res.status).toBe(404);
   });
 });
-
-// describe('Test que falla intencionalmente', () => {
-//   it('falla intencionalmente', async () => {
-//     expect(true).toBe(false);
-//   });
-// });
