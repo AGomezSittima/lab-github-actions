@@ -112,8 +112,8 @@ describe('Rutas desconocidas', () => {
   });
 });
 
-describe('Test que falla intencionalmente', () => {
-  it('falla intencionalmente', async () => {
-    expect(true).toBe(false);
-  });
-});
+// describe('Test que falla intencionalmente', () => {
+//   it('falla intencionalmente', async () => {
+//     expect(true).toBe(false);
+//   });
+// });
